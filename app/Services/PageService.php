@@ -20,9 +20,9 @@ class PageService
      */
     public function getPageData(string $uri): PageResult
     {
-        $this->pageSessionDataService->updateDynamicPageSessionData($uri);
-
         $url = $this->urlRepository->getByUrl($uri);
+        $this->pageSessionDataService->updateDynamicPageSessionData($url);
+
         $factory = resolve(PageDataProviderFactory::class);
         $provider = $factory->createPageDataProvider($url);
         return $provider->getData($url);

@@ -5,14 +5,12 @@ namespace App\Services\PageDataProvider;
 use App\Models\Url;
 use App\Services\CityService;
 use App\Services\MasterService;
-use App\Services\ReviewService;
 use App\Services\ServiceService;
 
 class CityPageStrategy implements PageDataStrategyInterface
 {
     public function __construct(
         private readonly MasterService $masterService,
-        private readonly ReviewService $reviewService,
         private readonly CityService $cityService,
         private readonly ServiceService $serviceService
     ) {}
@@ -30,7 +28,6 @@ class CityPageStrategy implements PageDataStrategyInterface
             'city' => $city,
             'masters' => $this->masterService->getFrontMasters(),
             'master' => $master,
-            'reviews' => $this->reviewService->getFrontReviews(),
             'map' => $master->map ?? null,
             'services' => $this->serviceService->getCityServices($city->id)
         ];
