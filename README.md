@@ -17,6 +17,7 @@
 | --- | --- |
 | Backend | PHP 8.2 в Docker, Laravel 10, Eloquent ORM |
 | База данных | MySQL 8.0 |
+| Кэш приложения | Файловый кэш по умолчанию, Redis 8.12 через Predis |
 | Frontend | Blade, Bootstrap, jQuery, готовые CSS/JS в `public/` |
 | Сборка ресурсов | Vite 4, Laravel Vite Plugin |
 | Веб-сервер | Nginx + PHP-FPM |
@@ -64,7 +65,7 @@
 
 ## Локальный запуск через Docker
 
-Нужны Docker Engine и Docker Compose v2. PHP, Composer, Nginx и MySQL запускаются в контейнерах. Все команды ниже выполняются из корня проекта.
+Нужны Docker Engine и Docker Compose v2. PHP, Composer, Nginx, MySQL и Redis запускаются в контейнерах. Все команды ниже выполняются из корня проекта.
 
 ### 1. Подготовить окружение
 
@@ -124,8 +125,26 @@ docker compose --env-file docker/.env -f docker/docker-compose.yaml exec php php
 | Административная панель | http://localhost:3000/admin |
 | MySQL с компьютера | `127.0.0.1:3306` |
 | MySQL из PHP-контейнера | `db:3306` |
+| Redis с компьютера | `127.0.0.1:6379` |
+| Redis из PHP-контейнера | `redis:6379` |
 
-Порты `3000` и `3306` должны быть свободны. Для изменения портов отредактируйте `ports` в `docker/docker-compose.yaml`; при смене порта сайта обновите `APP_URL`. Внутренний порт MySQL в `DB_PORT` остаётся `3306`.
+Порты `3000`, `3306` и `6379` должны быть свободны. Для изменения портов отредактируйте `ports` в `docker/docker-compose.yaml`; при смене порта сайта обновите `APP_URL`. Внутренний порт MySQL в `DB_PORT` остаётся `3306`.
+
+### Кэш приложения в Redis
+
+Docker Compose запускает Redis в контейнере `profelita-redis` и хранит его данные в томе `redis_data`. Чтобы переключить Laravel с файлового кэша на Redis, задайте в `.env`:
+
+```dotenv
+CACHE_DRIVER=redis
+REDIS_HOST=redis
+REDIS_PORT=6379
+```
+
+После изменения `.env` сбросьте кэш конфигурации Laravel:
+
+```bash
+docker compose --env-file docker/.env -f docker/docker-compose.yaml exec php php artisan config:clear
+```
 
 ### Создание администратора
 

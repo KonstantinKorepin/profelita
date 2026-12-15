@@ -7,13 +7,13 @@ use App\Mail\ConsultMail;
 use App\Mail\PartnerMail;
 use App\Mail\ReviewMail;
 use App\Repositories\CityRepository;
-use App\Repositories\ReviewRepository;
 use App\Repositories\UrlRepository;
 use App\Repositories\Interfaces\UrlRepositoryInterface;
 use App\Services\ReviewService;
 use App\Services\Seo\SeoService;
 use App\Services\ServiceService;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -35,8 +35,9 @@ class AppServiceProvider extends ServiceProvider
         Paginator::defaultSimpleView('vendor.pagination.custom');
 
         view()->composer('layouts.forms-hidden', function ($view){
-            $repository = new CityRepository();
-            $cities = $repository->getActiveAll();
+            $cities = Cache::remember('forms-hidden.cities', now()->addHour(), function () {
+                return (new CityRepository())->getActiveAll();
+            });
             $view->with('cities', $cities);
         });
 
@@ -56,10 +57,11 @@ class AppServiceProvider extends ServiceProvider
             $view->with('code', PartnerMail::CODE);
         });
 
-        view()->composer(['pages.city', 'blocks.reviews_front'], function ($view)  {
-            $reviewRepository = new ReviewRepository();
-            $reviewService = new ReviewService($reviewRepository);
-            $reviews = $reviewService->getFrontReviews();
+        view()->composer('blocks.reviews_front', function ($view) {
+            $reviews = Cache::remember('reviews.front', now()->addHour(), function () {
+                return resolve(ReviewService::class)->getFrontReviews();
+            });
+
             $view->with('reviews', $reviews);
         });
 
